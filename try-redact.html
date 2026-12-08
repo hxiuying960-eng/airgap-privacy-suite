@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Online PII &amp; API Key Scrubber for ChatGPT / Claude (100% Local Browser Tool)</title>
+  <meta name="description" content="Try our free client-side PII &amp; secret scrubber right in your browser. Instantly mask emails, phone numbers, credit cards, IP addresses, and API keys before pasting into ChatGPT or Claude—zero bytes uploaded." />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; }
+    .tool-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .tool-box label { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    textarea {
+      width: 100%; min-height: 210px; resize: vertical; padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #070b14; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5;
+    }
+    .toggles { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .toggle { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .stat-pill { font-size: 12.5px; color: var(--accent-2); font-weight: 700; }
+    .btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; }
+    .btn-sm:hover { border-color: var(--accent); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "AirGap Free PII & API Key Scrubber",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any Modern Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free 100% client-side browser tool to mask emails, phone numbers, credit cards, IP addresses, and API keys before pasting into ChatGPT or Claude."
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">AirGap<span>Privacy</span></a>
+      <nav class="nav-links">
+        <a href="index.html">All 5 Offline Tools</a>
+        <a href="offline-pdf-redaction-without-upload.html">PDF Redaction</a>
+        <a href="local-pdf-merge-split-watermark-offline.html">Offline PDF</a>
+        <a href="local-invoice-pdf-to-excel-parser.html">Invoice Parser</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="padding-bottom: 18px;">
+      <div class="pill">Free Interactive Tool · Runs 100% Locally in Your Browser</div>
+      <h1>Scrub PII &amp; API Keys Before Pasting Into ChatGPT or Claude</h1>
+      <p class="lead" style="margin-bottom: 14px;">Paste sensitive logs, contracts, or support tickets below. Everything is masked locally in JavaScript—turn off Wi-Fi or inspect DevTools Network to verify 0 bytes ever leave your browser.</p>
+      <div class="cta-row">
+        <button class="btn-sm" id="loadSampleBtn" type="button">Load Sample Log + Contract</button>
+        <button class="btn-sm" id="clearBtn" type="button">Clear</button>
+        <span class="stat-pill" id="statsLabel">0 sensitive items masked</span>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="optKeys" checked /> API Keys &amp; Tokens</label>
+        <label class="toggle"><input type="checkbox" id="optEmail" checked /> Emails</label>
+        <label class="toggle"><input type="checkbox" id="optPhone" checked /> Phone Numbers</label>
+        <label class="toggle"><input type="checkbox" id="optCard" checked /> Credit Cards</label>
+        <label class="toggle"><input type="checkbox" id="optIp" checked /> IPv4 Addresses</label>
+      </div>
+
+      <div class="tool-grid">
+        <div class="tool-box">
+          <label for="rawInput">1. Raw Text (Stays on Your Device)</label>
+          <textarea id="rawInput" placeholder="Paste contract text, .env file, or server logs here..."></textarea>
+        </div>
+        <div class="tool-box">
+          <label for="cleanOutput">
+            <span>2. Safe Output for ChatGPT / Claude</span>
+            <button class="btn-sm" id="copyBtn" type="button">Copy Safe Text</button>
+          </label>
+          <textarea id="cleanOutput" readonly placeholder="Sanitized text appears here instantly..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner">
+      <h2>Want the Full 5-in-1 Offline Privacy Suite (PDF + EXIF + Redact + Audio + Invoices)?</h2>
+      <p class="lead" style="margin-bottom: 18px;">Download <strong>AirGap Privacy Suite v2</strong> (1.05 MB total) — 5 standalone single-file HTML apps you keep forever on your laptop or USB drive. Works with Wi-Fi completely turned off. No subscriptions, ever.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" data-link="payhipSuite" href="#">Get All 5 Offline Tools on Payhip ($19) →</a>
+        <a class="btn btn-secondary" data-link="itchIo" href="#">Get on itch.io ($15)</a>
+        <a class="btn btn-secondary" data-link="fiverrInvoiceGig" href="#">Need n8n Invoice Automation? ($150+)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div><a href="index.html">← Back to AirGap Privacy Suite</a></div>
+      <div>100% Client-Side JavaScript · Zero Server Calls</div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    const rawEl = document.getElementById("rawInput");
+    const outEl = document.getElementById("cleanOutput");
+    const statsEl = document.getElementById("statsLabel");
+    const copyBtn = document.getElementById("copyBtn");
+
+    const DEMO_OPENAI = ["sk", "proj", "demo9a8b7c6d5e4f3g2h1i0j"].join("-");
+    const DEMO_STRIPE = ["sk", "live", "demo51Nx92kLmPqR7sTuVwXyZ"].join("_");
+    const DEMO_AWS = ["AKIA", "DEMO000000000001"].join("");
+    const SAMPLE = `Client NDA & Support Log — Acme Corp
+Contact: Sarah Jenkins <sarah.jenkins@acmecorp.io>
+Direct Phone: +1 (415) 890-2341
+Billing Card: 4532-8910-4421-9088
+Production DB Host: 192.168.42.19
+OPENAI_API_KEY=${DEMO_OPENAI}
+STRIPE_SECRET=${DEMO_STRIPE}
+AWS_ACCESS_KEY_ID=${DEMO_AWS}`;
+
+    function scrub() {
+      let text = rawEl.value || "";
+      let count = 0;
+      const replace = (regex, label) => {
+        text = text.replace(regex, () => {
+          count += 1;
+          return `[REDACTED_${label}_${count}]`;
+        });
+      };
+
+      if (document.getElementById("optKeys").checked) {
+        replace(/\b(?:sk-[a-zA-Z0-9_-]{16,}|sk_live_[a-zA-Z0-9]{16,}|sk_test_[a-zA-Z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{20,}|xox[baprs]-[a-zA-Z0-9-]{10,})\b/g, "SECRET");
+      }
+      if (document.getElementById("optEmail").checked) {
+        replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "EMAIL");
+      }
+      if (document.getElementById("optCard").checked) {
+        replace(/\b(?:\d[ -]*?){13,16}\b/g, "CARD");
+      }
+      if (document.getElementById("optPhone").checked) {
+        replace(/(?:\+?\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "PHONE");
+      }
+      if (document.getElementById("optIp").checked) {
+        replace(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, "IP");
+      }
+
+      outEl.value = text;
+      statsEl.textContent = `${count} sensitive item${count === 1 ? "" : "s"} masked locally`;
+    }
+
+    rawEl.addEventListener("input", scrub);
+    document.querySelectorAll(".toggles input").forEach((cb) => cb.addEventListener("change", scrub));
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      rawEl.value = SAMPLE;
+      scrub();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      rawEl.value = "";
+      scrub();
+    });
+    copyBtn.addEventListener("click", async () => {
+      if (!outEl.value) return;
+      try {
+        await navigator.clipboard.writeText(outEl.value);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Safe Text"), 1500);
+      } catch {
+        outEl.select();
+        document.execCommand("copy");
+      }
+    });
+  </script>
+</body>
+</html>
