@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Build a Production n8n AI Invoice Extraction Pipeline (&lt;$0.01/Invoice, Zero Duplicates)</title>
+  <meta name="description" content="A production-grade 11-node n8n architecture for automated PDF invoice extraction with JavaScript math auditing, SHA-256 deduplication, and Slack human-in-the-loop alerts." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">AirGap<span>Privacy</span></a>
+      <nav class="nav-links">
+        <a href="index.html">All 5 Offline Tools</a>
+        <a href="n8n-vs-zapier-vs-make-invoice-automation-cost.html">n8n vs Zapier</a>
+        <a href="try-redact.html">Free PII Scrubber</a>
+        <a href="try-exif.html">Free EXIF Remover</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill">Engineering Guide · n8n + AI Document Automation</div>
+      <h1>How to Build a Production n8n AI Invoice Extraction Pipeline (&lt;$0.01/Invoice, Zero Duplicates)</h1>
+      <p class="lead">Most "AI invoice automation" tutorials stop at a fragile 3-node demo: Gmail → ChatGPT → Google Sheets. Here is how to eliminate duplicate bills, math hallucinations, and silent failures.</p>
+    </section>
+
+    <section>
+      <h2>The 5-Stage Production Architecture</h2>
+      <ol class="steps">
+        <li>
+          <strong>1. Dual Ingestion (Gmail Trigger + Webhook)</strong>
+          <span>Watches for <code>has:attachment filename:pdf (invoice OR receipt OR bill)</code> while also supporting manual/API batch uploads.</span>
+        </li>
+        <li>
+          <strong>2. PDF Text Extraction + Strict JSON LLM Parsing</strong>
+          <span>Sends extracted text to <code>gpt-4o-mini</code> (or Claude) with <code>temperature: 0</code> and strict JSON schema output: <code>vendor_name</code>, <code>invoice_number</code>, <code>subtotal</code>, <code>tax</code>, <code>total</code>, <code>confidence</code>, and <code>line_items</code>.</span>
+        </li>
+        <li>
+          <strong>3. JavaScript Math Audit &amp; SHA-256 Deduplication</strong>
+          <span>Verifies <code>Math.abs((subtotal + tax) - total) &lt;= 0.02</code> and computes a deterministic SHA-256 <code>idempotency_key</code> from vendor + invoice number + total so forwarded emails never double-post.</span>
+        </li>
+        <li>
+          <strong>4. Human-in-the-Loop Branching (IF Node)</strong>
+          <span>Valid invoices upsert cleanly into Google Sheets / Airtable / Xero; any math mismatch or low-confidence scan routes to <code>#finance-review</code> on Slack.</span>
+        </li>
+        <li>
+          <strong>5. Global Error Trigger</strong>
+          <span>Catches any API timeout or credential issue and fires an immediate Slack failure alert.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="banner">
+      <h2>Want This Built &amp; Customized for Your Accounting Stack?</h2>
+      <p class="lead" style="margin-bottom: 18px;">Order a custom, documented <code>.json</code> n8n invoice pipeline connected to your Gmail, Drive, Sheets, or Xero—or try our $19 offline DIY suite.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" data-link="fiverrInvoiceGig" href="#">Order Custom n8n Pipeline on Fiverr ($150+) →</a>
+        <a class="btn btn-secondary" data-link="payhipSuite" href="#">Buy Offline AirGap Suite ($19)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div><a href="index.html">← Back to AirGap Privacy Suite</a></div>
+      <div>n8n AI Invoice Automation Architecture</div>
+    </div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>
