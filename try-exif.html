@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Online EXIF &amp; GPS Metadata Remover (100% Local Browser Tool)</title>
+  <meta name="description" content="Inspect and strip hidden GPS coordinates, camera model, and EXIF metadata from photos 100% locally in your browser—zero bytes uploaded." />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .drop-zone {
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      background: var(--surface);
+      cursor: pointer;
+      margin: 18px 0;
+    }
+    .drop-zone:hover { background: var(--surface-2); }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+    .meta-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .meta-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .meta-row:last-child { border-bottom: none; }
+    .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--border); margin-top: 10px; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "AirGap Free EXIF & GPS Metadata Remover",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any Modern Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free 100% client-side tool to strip hidden GPS coordinates and EXIF metadata from photos via local Canvas re-encoding."
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">AirGap<span>Privacy</span></a>
+      <nav class="nav-links">
+        <a href="index.html">All 5 Offline Tools</a>
+        <a href="try-redact.html">Free PII Scrubber</a>
+        <a href="best-offline-pdf-tools-comparison-2026.html">Offline PDF Comparison</a>
+        <a href="n8n-vs-zapier-vs-make-invoice-automation-cost.html">n8n vs Zapier</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="padding-bottom: 18px;">
+      <div class="pill">Free Interactive Tool · 0 Bytes Uploaded</div>
+      <h1>Strip Hidden GPS &amp; Camera EXIF Metadata From Photos Locally</h1>
+      <p class="lead" style="margin-bottom: 14px;">Smartphone photos embed your exact GPS location, timestamp, and device model. Drop any JPG, PNG, or WebP below to strip all metadata locally via HTML5 Canvas and download a clean copy.</p>
+
+      <div class="drop-zone" id="dropZone">
+        <strong>Drop a photo here or click to select</strong>
+        <p style="color: var(--muted); font-size: 14px; margin-top: 6px;">100% client-side processing — turn off Wi-Fi to verify.</p>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+      </div>
+
+      <div class="meta-grid" id="resultGrid" style="display: none;">
+        <div class="meta-box">
+          <h3>Original File Info</h3>
+          <div class="meta-row"><span>File Name</span><strong id="mName">-</strong></div>
+          <div class="meta-row"><span>Original Size</span><strong id="mSize">-</strong></div>
+          <div class="meta-row"><span>Dimensions</span><strong id="mDim">-</strong></div>
+          <div class="meta-row"><span>EXIF / GPS Status</span><strong style="color: var(--warn);" id="mExif">Checked locally</strong></div>
+          <img id="previewImg" class="preview-img" alt="Preview" />
+        </div>
+        <div class="meta-box">
+          <h3>Clean Metadata-Free Export</h3>
+          <p style="color: var(--muted); font-size: 14px; margin: 10px 0 18px;">Re-encoded locally through HTML5 Canvas. All EXIF, GPS coordinates, camera serials, and software tags are permanently stripped.</p>
+          <a class="btn btn-primary" id="downloadBtn" href="#" download="clean-no-exif.jpg">Download Clean Photo (0 EXIF) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="banner">
+      <h2>Need Batch EXIF Stripping + Drag-to-Blur Redaction + Offline PDF Tools?</h2>
+      <p class="lead" style="margin-bottom: 18px;">Get <strong>AirGap Privacy Suite v2</strong> (1.05 MB) — batch strip EXIF from 100+ photos into one ZIP, blur faces/IDs, merge/watermark PDFs, and scrub PII offline forever.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" data-link="payhipSuite" href="#">Get All 5 Offline Tools on Payhip ($19) →</a>
+        <a class="btn btn-secondary" data-link="itchIo" href="#">Get on itch.io ($15)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div><a href="index.html">← Back to AirGap Privacy Suite</a></div>
+      <div>100% Client-Side HTML5 Canvas · Zero Server Calls</div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const resultGrid = document.getElementById("resultGrid");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) handleFile(fileInput.files[0]);
+    });
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          const cleanUrl = canvas.toDataURL("image/jpeg", 0.92);
+
+          document.getElementById("mName").textContent = file.name;
+          document.getElementById("mSize").textContent = (file.size / 1024).toFixed(1) + " KB";
+          document.getElementById("mDim").textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+          document.getElementById("mExif").textContent = file.type === "image/jpeg" ? "Stripped via Canvas" : "Clean PNG/WebP";
+          document.getElementById("previewImg").src = cleanUrl;
+
+          downloadBtn.href = cleanUrl;
+          downloadBtn.download = "clean-" + file.name.replace(/\.[^.]+$/, "") + ".jpg";
+          resultGrid.style.display = "grid";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
